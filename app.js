@@ -832,6 +832,13 @@ VISTAS.sinubicacion = ([ciudadR]) => {
   };
 };
 
+// ---------- Enlace de conexión: #/conectar/<id del script> completa sola la dirección (la clave se escribe a mano)
+VISTAS.conectar = ([id]) => {
+  if (id && /^[\w-]{20,}$/.test(id)) S.urlSugerida = `https://script.google.com/macros/s/${id}/exec`;
+  setTimeout(() => location.replace('#/ajustes'), 0);
+  return { titulo: 'Conectar', html: '' };
+};
+
 // ---------- Ajustes
 VISTAS.ajustes = () => {
   const bajas = [...S.equipos.values()].filter((e) => !activa(e)).sort((a, b) => a.comercio.localeCompare(b.comercio));
@@ -844,7 +851,8 @@ VISTAS.ajustes = () => {
         <div class="estado-conexion ${conectado() ? (S.errorSync ? 'mal' : 'ok') : ''}">
           <span class="punto"></span><div><b>${conectado() ? (S.errorSync ? 'Con problemas' : 'Conectada') : 'Sin conectar'}</b>
           <small>${conectado() ? `Última sincronización: ${esc(ult)}${S.pendientes ? ` · ${S.pendientes} sin subir` : ''}` : 'Los datos quedan sólo en este celular'}</small></div></div>
-        <label class="campo"><span>Dirección del script</span><input class="ent" name="url" value="${esc(S.config.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+        <label class="campo"><span>Dirección del script</span><input class="ent" name="url" value="${esc(S.config.url || S.urlSugerida || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+        ${S.urlSugerida && !conectado() ? '<p class="ayuda" style="margin:-4px 2px 12px">✓ Dirección cargada. Escribí la clave y tocá “Guardar y conectar”.</p>' : ''}
         <label class="campo"><span>Clave</span><input class="ent" name="clave" type="password" value="${esc(S.config.clave)}" autocomplete="off"></label>
         <button class="btn primario" type="submit">Guardar y conectar</button>
         ${conectado() ? `<button class="btn" type="button" data-accion="sync">${icono('sync')} Sincronizar ahora</button>` : ''}
