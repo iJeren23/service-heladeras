@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Service Heladeras">
+  <title>Service de Heladeras</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-centro">
+      <div class="splash-logo">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="18" y="8" width="28" height="48" rx="6"/><path d="M18 26h28M25 15v5M25 33v9"/>
+        </svg>
+        <span class="splash-onda"></span>
+      </div>
+      <p class="splash-nombre">Service de Heladeras</p>
+      <p class="splash-sub">Preparando tus equipos…</p>
+      <div class="splash-barra"><i></i></div>
+    </div>
+  </div>
+
+  <header class="barra" id="barra">
+    <button class="icono-btn" id="btnVolver" aria-label="Volver" hidden></button>
+    <div class="barra-titulo" id="titulo"></div>
+    <button class="estado-sync" id="estadoSync" aria-label="Estado de sincronización"></button>
+    <button class="icono-btn" id="btnMenu" aria-label="Más opciones"></button>
+  </header>
+
+  <main id="vista" tabindex="-1"></main>
+
+  <div id="accionFija" class="accion-fija" hidden></div>
+
+  <nav class="menu" id="menu">
+    <span class="menu-indicador" id="indicador"></span>
+    <a href="#/" data-tab="inicio"><span class="ic" data-ic="casa"></span><span>Inicio</span></a>
+    <a href="#/zonas" data-tab="zonas"><span class="ic" data-ic="capas"></span><span>Zonas</span></a>
+    <a href="#/mapa" data-tab="mapa"><span class="ic" data-ic="mapa"></span><span>Mapa</span></a>
+    <a href="#/cerca" data-tab="cerca"><span class="ic" data-ic="pin"></span><span>Cerca</span></a>
+    <a href="#/buscar" data-tab="buscar"><span class="ic" data-ic="lupa"></span><span>Buscar</span></a>
+  </nav>
+
+  <div id="popover" class="popover-capa" hidden></div>
+  <div id="exito" class="celebra" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="modal" class="modal-fondo" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
