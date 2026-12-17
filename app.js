@@ -869,7 +869,7 @@ VISTAS.ajustes = () => {
         ${!conectado() ? '<button class="btn" data-accion="ejemplo">Cargar datos de ejemplo</button>' : ''}
         <button class="btn peligro" data-accion="borrar-local">Borrar los datos de este celular</button>
       </div>
-      <p class="version">Service de Heladeras · versión 2.0</p>`,
+      <p class="version">Service de Heladeras · versión 2.1</p>`,
     despues() {
       $('#fConf').onsubmit = async (ev) => {
         ev.preventDefault();
@@ -1177,7 +1177,13 @@ async function iniciar() {
 
   iniciarGPS();
   sincronizar();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // Cuando se instala una versión nueva de la app, se recarga sola una vez
+    const habia = !!navigator.serviceWorker.controller;
+    let recargado = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia && !recargado) { recargado = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 }
 iniciar().catch((err) => {
