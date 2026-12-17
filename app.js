@@ -5,6 +5,8 @@
 
 // ============================================================ Constantes
 const MESES_SERVICE = 6;
+// Dirección del script de la planilla (no es secreta: sin la clave no da acceso a nada)
+const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbymXQtQbCI5kxp7Ain24PhA7jx3w2iLBORt_xZLp2Lxmpd0F9_oIDxAiIeEamF20_fq/exec';
 const METROS_POR_CUADRA = 100;
 
 const ZONAS = {
@@ -851,9 +853,10 @@ VISTAS.ajustes = () => {
         <div class="estado-conexion ${conectado() ? (S.errorSync ? 'mal' : 'ok') : ''}">
           <span class="punto"></span><div><b>${conectado() ? (S.errorSync ? 'Con problemas' : 'Conectada') : 'Sin conectar'}</b>
           <small>${conectado() ? `Última sincronización: ${esc(ult)}${S.pendientes ? ` · ${S.pendientes} sin subir` : ''}` : 'Los datos quedan sólo en este celular'}</small></div></div>
-        <label class="campo"><span>Dirección del script</span><input class="ent" name="url" value="${esc(S.config.url || S.urlSugerida || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+        <label class="campo"><span>Dirección del script</span><input class="ent" name="url" value="${esc(S.config.url || S.urlSugerida || URL_SCRIPT)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
         ${S.urlSugerida && !conectado() ? '<p class="ayuda" style="margin:-4px 2px 12px">✓ Dirección cargada. Escribí la clave y tocá “Guardar y conectar”.</p>' : ''}
-        <label class="campo"><span>Clave</span><input class="ent" name="clave" type="password" value="${esc(S.config.clave)}" autocomplete="off"></label>
+        <label class="campo"><span>Clave</span><input class="ent" name="clave" type="text" value="${esc(S.config.clave)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" placeholder="12 letras y números">
+        <div id="errConf"></div></label>
         <button class="btn primario" type="submit">Guardar y conectar</button>
         ${conectado() ? `<button class="btn" type="button" data-accion="sync">${icono('sync')} Sincronizar ahora</button>` : ''}
         ${S.errorSync ? `<p class="error-campo">Último error: ${esc(S.errorSync)}</p>` : ''}
@@ -870,21 +873,35 @@ VISTAS.ajustes = () => {
     despues() {
       $('#fConf').onsubmit = async (ev) => {
         ev.preventDefault();
-        const d = Object.fromEntries(new FormData(ev.target));
-        const url = d.url.trim(), clave = d.clave.trim();
-        if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { aviso('La dirección tiene que empezar con https://script.google.com/', null, 'alerta'); return; }
-        const antes = conectado();
+        const f = ev.target, btn = f.querySelector('button[type=submit]'), err = $('#errConf');
+        const mostrarError = (t) => { err.innerHTML = `<div class="error-caja">${icono('alerta')}<div><p>${esc(t)}</p></div></div>`; };
+        err.innerHTML = '';
+        const url = (f.url.value || '').trim();
+        const clave = (f.clave.value || '').replace(/\s+/g, '').toLowerCase();
+        if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return mostrarError('Falta la dirección del script (tiene que empezar con https://script.google.com/).');
+        if (!clave) return mostrarError('Escribí la clave.');
+        if (!navigator.onLine) return mostrarError('No hay señal. Para conectar la primera vez hace falta internet.');
+        btn.disabled = true; btn.innerHTML = '<span class="spinner chico"></span> Conectando…';
+        // Primero se prueba la clave, sin tocar los datos del celular
+        let prueba;
+        try {
+          const r = await fetch(url, { method: 'POST', body: JSON.stringify({ clave, accion: 'leer' }) });
+          prueba = await r.json();
+        } catch (e) { prueba = { ok: false, error: 'No se pudo llegar a la planilla. Revisá la señal y probá de nuevo.' }; }
+        if (!prueba.ok) {
+          btn.disabled = false; btn.textContent = 'Guardar y conectar';
+          return mostrarError(prueba.error === 'Clave incorrecta' ? 'La clave no es correcta. Revisala: son 12 letras y números en minúscula.' : prueba.error || 'No se pudo conectar.');
+        }
+        const antes = conectado() && S.config.url === url;
         S.config = { url, clave };
         await DB.poner('config', S.config, 'conexion');
-        if (conectado() && !antes) {
-          // Al conectar por primera vez, los datos de prueba se reemplazan por los de la planilla
-          await DB.vaciar('pendientes'); await DB.vaciar('equipos'); S.equipos.clear();
-        }
-        aviso(conectado() ? 'Conectando con la planilla…' : 'Planilla desconectada', null, 'sync');
+        if (!antes) { await DB.vaciar('pendientes'); await DB.vaciar('equipos'); S.equipos.clear(); }
+        await mezclar(prueba.equipos || []);
+        S.repetidos = prueba.repetidos || []; S.errorSync = ''; S.sinRed = false;
+        S.ultimaSync = Date.now(); await DB.poner('config', S.ultimaSync, 'ultimaSync');
         await contarPendientes();
-        await sincronizar();
-        if (conectado()) aviso(S.sinRed ? 'Sin señal: se conecta sola cuando vuelva internet.' : S.errorSync ? 'No se pudo conectar: ' + S.errorSync : `Conectado. ${S.equipos.size} heladeras cargadas.`, null, S.errorSync ? 'alerta' : 'check');
-        render({ sinAnim: true });
+        aviso(`Conectado. ${listaActivas().length} heladeras activas.`);
+        location.hash = '#/';
       };
     },
   };

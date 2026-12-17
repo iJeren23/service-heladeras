@@ -1,5 +1,5 @@
 /* Service worker: guarda la app en el celular para que abra sin internet. */
-const VERSION = 'heladeras-v6';
+const VERSION = 'heladeras-v7';
 const APP = ['./', './index.html', './estilos.css', './app.js', './manifest.json', './icono.svg', './icono-192.png', './icono-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
 const MAPAS = 'heladeras-mapas';

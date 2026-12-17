@@ -583,3 +583,5 @@ main.vista-mapa.anim-adelante, main.vista-mapa.anim-atras, main.vista-mapa.anim-
 .sin-gps .ic:last-child { color: var(--tinta-3); width: 15px; height: 15px; }
 .aviso.estatico { margin-top: 0; }
 .sin-gps.demo { color: var(--rojo); display: flex; width: fit-content; }
+.spinner.chico { width: 18px; height: 18px; border-width: 3px; border-color: rgba(255,255,255,.35); border-top-color: #fff; }
+#errConf .error-caja { margin-bottom: 12px; }
